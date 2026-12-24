@@ -41,11 +41,12 @@ function explainError(error: unknown, translate: (key: "workerMissing" | "shortC
   return translate("requestFail");
 }
 
-function applyTheme(theme: "dark" | "light") {
+function applyTheme(theme: "dark" | "light" | "blue") {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem(THEME_KEY, theme);
+  const color = theme === "light" ? "#f7f4ee" : theme === "blue" ? "#050a14" : "#07090e";
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    meta.setAttribute("content", theme === "light" ? "#f4f1eb" : "#07090e");
+    meta.setAttribute("content", color);
   });
 }
 
@@ -121,13 +122,14 @@ export function AvatarTool() {
   const [busySku, setBusySku] = useState<string | null>(null);
   const [openSku, setOpenSku] = useState<string | null>(null);
   const [copiedSku, setCopiedSku] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light" | "blue">("dark");
   const [regionOpen, setRegionOpen] = useState(false);
   const stopRef = useRef(false);
   const regionBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    const current = document.documentElement.dataset.theme;
+    setTheme(current === "light" || current === "blue" ? current : "dark");
   }, []);
 
   useEffect(() => {
@@ -407,6 +409,18 @@ export function AvatarTool() {
               >
                 <Sun className="size-3.5" aria-hidden="true" />
                 <span className="max-sm:sr-only">{t("themeLight")}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === "blue"}
+                onClick={() => {
+                  applyTheme("blue");
+                  setTheme("blue");
+                }}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm ${theme === "blue" ? "bg-accent text-accent-fg" : "text-muted"}`}
+              >
+                <span className="size-3.5 rounded-full bg-[#5cefff]" aria-hidden="true" />
+                <span className="max-sm:sr-only">{t("themeBlue")}</span>
               </button>
             </div>
             <label className="sr-only" htmlFor="language">
